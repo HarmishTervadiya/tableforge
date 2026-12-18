@@ -1,0 +1,24 @@
+# Dependencies, build outputs, OS & secrets
+node_modules/
+tableforge/dist/
+.DS_Store
+Thumbs.db
+*.log
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+
+# Private / internal workspace files (kept local only)
+.agents/
+logs/
+/AGENTS.md
+/STRATEGY.md
+/METRICS.md
+/SETUP_CHECKLIST.md
+/PRODUCT.md
+/DESIGN.md
+tableforge/STORE_LISTING.md
+tableforge/LAUNCH_PLAYBOOK.md

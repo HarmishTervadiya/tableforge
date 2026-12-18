@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TableForge: Extract Web Tables and Lists to CSV and Excel</title>
+  <meta name="description" content="Extract HTML tables and repeating web lists to unlimited CSV, TSV, Markdown, and JSON for free. Upgrade once for $14.99 to export multi-sheet Excel (.xlsx), paginate, and clean data locally." />
+  <link rel="canonical" href="https://harmishtervadiya.github.io/tableforge/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="TableForge" />
+  <meta property="og:title" content="TableForge: Extract Web Tables and Lists to CSV and Excel" />
+  <meta property="og:description" content="100% local in-browser table and repeating-list extractor. Unlimited CSV, TSV, Markdown, and JSON exports free forever, plus a $14.99 one-time Lifetime Pro upgrade for Excel (.xlsx) and batch workflows." />
+  <meta property="og:url" content="https://harmishtervadiya.github.io/tableforge/" />
+  <meta property="og:image" content="https://harmishtervadiya.github.io/tableforge/icon-128.png" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="TableForge: Extract Web Tables and Lists to CSV and Excel" />
+  <meta name="twitter:description" content="Local-first Firefox and Edge extension for extracting web tables and repeating lists. Unlimited free CSV exports with zero 250-row cap, plus $14.99 Lifetime Pro." />
+  <meta name="twitter:image" content="https://harmishtervadiya.github.io/tableforge/icon-128.png" />
+  <link rel="icon" type="image/png" href="icon-128.png" />
+  <link rel="stylesheet" href="styles.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "TableForge",
+    "applicationCategory": "BrowserApplication",
+    "operatingSystem": "Windows, macOS, Linux",
+    "softwareVersion": "1.0.0",
+    "url": "https://harmishtervadiya.github.io/tableforge/",
+    "description": "Local in-browser extension for Firefox and Microsoft Edge that extracts HTML tables and repeating DOM lists to unlimited CSV, TSV, Markdown, JSON, and multi-sheet Excel (.xlsx).",
+    "offers": [
+      {
+        "@type": "Offer",
+        "name": "TableForge Free",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      {
+        "@type": "Offer",
+        "name": "TableForge Pro Lifetime",
+        "price": "14.99",
+        "priceCurrency": "USD"
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand">
+        <img src="icon-128.png" alt="TableForge icon" />
+        <span>TableForge</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#demo">Live Sandbox</a>
+        <a href="#features">Workflow</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <div class="nav-cta">
+        <a href="#demo" class="btn btn-secondary btn-sm">Try Sandbox</a>
+        <a href="#pricing" class="btn btn-primary btn-sm">Get Pro ($14.99)</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="hero">
+      <div class="container hero-split">
+        <div class="hero-copy">
+          <h1>Extract any web table or list to CSV and Excel without a subscription.</h1>
+          <p class="hero-sub">
+            Get <strong>unlimited-row CSV, TSV, Markdown, and JSON extraction free forever</strong> in Firefox and Microsoft Edge. Pay <strong>$14.99 once</strong> for Lifetime Pro to export native multi-sheet Excel (<code>.xlsx</code>), run multi-page auto-capture, clean cells interactively, generate SQL <code>INSERT</code> scripts, and save site recipes.
+          </p>
+          <div class="hero-actions">
+            <a href="#install-firefox" class="btn btn-primary btn-lg" data-store-link="firefox">
+              Install for Firefox
+            </a>
+            <a href="#install-edge" class="btn btn-secondary btn-lg" data-store-link="edge">
+              Install for Edge
+            </a>
+            <a href="#demo" class="btn btn-ghost btn-lg">
+              Try Live Sandbox
+            </a>
+          </div>
+          <p class="store-note" id="store-status-note">
+            100% local in-browser processing. Zero telemetry. No 250-row cap.
+          </p>
+        </div>
+
+        <aside class="specimen-panel" aria-label="Table normalization specimen">
+          <div class="specimen-head">
+            <span>Normalization Specimen</span>
+            <span class="specimen-tag">rowspan="2" -> 3 × 3 grid</span>
+          </div>
+          <div class="specimen-block">
+            <span class="specimen-label">Raw HTML Input</span>
+            <pre class="specimen-code">&lt;tr&gt;
+  &lt;td rowspan="2"&gt;Hardware&lt;/td&gt;
+  &lt;td&gt;Dock&lt;/td&gt;
+  &lt;td&gt;$149.50&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+  &lt;td&gt;Credit Adj.&lt;/td&gt;
+  &lt;td&gt;($1,200)&lt;/td&gt;
+&lt;/tr&gt;</pre>
+          </div>
+          <div class="specimen-block">
+            <span class="specimen-label">Normalized Tabular Output</span>
+            <div class="specimen-table-wrap">
+              <table class="specimen-table">
+                <thead>
+                  <tr>
+                    <th>Category</th>
+                    <th>Item</th>
+                    <th class="num">Amount</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Hardware</td>
+                    <td>Dock</td>
+                    <td class="num">149.50</td>
+                  </tr>
+                  <tr>
+                    <td class="filled">Hardware</td>
+                    <td>Credit Adj.</td>
+                    <td class="num">-1200</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="specimen-caption">Tinted cell: propagated automatically from <code>rowspan="2"</code>.</p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section section-surface" id="demo">
+      <div class="container">
+        <div class="section-head">
+          <h2>Interactive Table-Cleaner Sandbox</h2>
+          <p>
+            Run the same local TableForge parsing, normalization, and export modules used inside the browser extension. Load a sample table or paste raw HTML or CSV below.
+          </p>
+        </div>
+
+        <div class="sandbox-shell">
+          <div class="sandbox-topbar">
+            <div class="sandbox-title">
+              <span>TableForge Local Engine</span>
+              <span class="sandbox-badge">100% Client-Side</span>
+            </div>
+            <div class="sample-tabs">
+              <button type="button" class="sample-btn active" data-sample="ecommerce">
+                Load Sample: E-commerce Pricing Table
+              </button>
+              <button type="button" class="sample-btn" data-sample="saas">
+                Load Sample: SaaS Leads List
+              </button>
+            </div>
+          </div>
+
+          <div class="sandbox-grid">
+            <div class="sandbox-pane">
+              <div class="pane-head">
+                <span class="pane-label">Raw Input (HTML &lt;table&gt; or CSV)</span>
+                <button type="button" class="btn btn-ghost btn-sm" id="btn-reset">Reset Sample</button>
+              </div>
+              <textarea
+                id="raw-input"
+                class="sandbox-textarea"
+                spellcheck="false"
+                aria-label="Raw HTML table or CSV input"
+              ></textarea>
+              <div class="toolbar-row">
+                <button type="button" class="btn btn-primary btn-sm" id="btn-parse">Parse Input</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-clean">Clean &amp; Trim</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-currency">Strip Currency</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-dedupe">Dedupe Rows</button>
+              </div>
+            </div>
+
+            <div class="sandbox-pane">
+              <div class="pane-head">
+                <span class="pane-label">Normalized Table Preview</span>
+                <span class="stats-pill" id="table-stats">0 rows × 0 cols</span>
+              </div>
+              <div class="preview-wrap" id="preview-wrap">
+                <table class="preview-table" id="preview-table">
+                  <thead></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+              <div class="toolbar-row">
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-copy-tsv">Copy TSV</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-copy-md">Copy Markdown</button>
+                <button type="button" class="btn btn-emerald btn-sm" id="btn-export-csv">Export .csv</button>
+                <button type="button" class="btn btn-primary btn-sm" id="btn-export-xlsx">Export .xlsx</button>
+              </div>
+              <div class="sandbox-status" id="sandbox-status" role="status" aria-live="polite"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="features">
+      <div class="container">
+        <div class="section-head">
+          <h2>Built for Analysts, Operators, and Developers</h2>
+          <p>
+            Every extraction step runs inside your active browser tab using unminified ES modules with zero server uploads.
+          </p>
+        </div>
+
+        <div class="workflow-list">
+          <article class="workflow-row">
+            <div class="workflow-num">01</div>
+            <h3 class="workflow-title">Detect any grid</h3>
+            <div class="workflow-detail">
+              <p>
+                Scans standard HTML <code>&lt;table&gt;</code> elements and repeating DOM card, catalog, or directory lists on any page you open. Expands merged <code>colspan</code> and <code>rowspan</code> headers into a rectangular grid so columns never shift on paste.
+              </p>
+              <p class="workflow-meta">
+                Free Forever: full HTML tables + repeating DOM list detection across unlimited rows.
+              </p>
+            </div>
+          </article>
+
+          <article class="workflow-row">
+            <div class="workflow-num">02</div>
+            <h3 class="workflow-title">Normalize and clean locally</h3>
+            <div class="workflow-detail">
+              <p>
+                Trim extra whitespace, normalize currency symbols and accounting negatives like <code>($1,200)</code>, run regex find/replace, split columns, filter rows, and deduplicate records before exporting. Collect paginated results or infinite-scroll lists into one table with Multi-Page Auto-Capture and Saved Site Recipes.
+              </p>
+              <p class="workflow-meta">
+                <span class="badge-pro">Pro Lifetime ($14.99 Once)</span> Interactive Data Cleaner, Multi-Page Auto-Capture, and Saved Site Recipes.
+              </p>
+            </div>
+          </article>
+
+          <article class="workflow-row">
+            <div class="workflow-num">03</div>
+            <h3 class="workflow-title">Export to spreadsheets or code</h3>
+            <div class="workflow-detail">
+              <p>
+                Download RFC 4180 CSV files (with UTF-8 BOM and spreadsheet formula-injection protection) or copy TSV, GitHub-Flavored Markdown, and JSON for free with zero row truncation. Upgrade once to build native multi-sheet Excel (<code>.xlsx</code>) workbooks, multi-table ZIP archives, and ANSI SQL <code>INSERT</code> scripts offline.
+              </p>
+              <p class="workflow-meta">
+                Free: unlimited CSV, TSV, Markdown, JSON. <span class="badge-pro">Pro</span> Multi-sheet .xlsx, ZIP batch, SQL INSERT.
+              </p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-surface" id="pricing">
+      <div class="container">
+        <div class="section-head">
+          <h2>Comparison Ledger and Transparent Pricing</h2>
+          <p>
+            Keep the unlimited Free edition forever, or pay $14.99 once for Lifetime Pro with zero recurring renewals.
+          </p>
+        </div>
+
+        <div class="ledger-wrap">
+          <table class="ledger-table">
+            <thead>
+              <tr>
+                <th scope="col">Capability</th>
+                <th scope="col">TableForge Free ($0)</th>
+                <th scope="col">Typical Subscription Extensions ($12+/year)</th>
+                <th scope="col" class="col-pro">TableForge Pro ($14.99 Once)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Row export cap</th>
+                <td>Unlimited rows (no 250-row cap)</td>
+                <td>250-row cap on free</td>
+                <td class="col-pro">Unlimited rows</td>
+              </tr>
+              <tr>
+                <th scope="row">CSV, TSV, Markdown, JSON</th>
+                <td>Included free forever</td>
+                <td>Full CSV often gated behind annual renewal</td>
+                <td class="col-pro">Included forever</td>
+              </tr>
+              <tr>
+                <th scope="row">Excel (.xlsx) export</th>
+                <td>Not included</td>
+                <td>Behind annual subscription ($12+/year)</td>
+                <td class="col-pro">Native multi-sheet .xlsx offline</td>
+              </tr>
+              <tr>
+                <th scope="row">HTML tables + repeating lists</th>
+                <td>Included with colspan/rowspan expansion</td>
+                <td>Varies by extension</td>
+                <td class="col-pro">Included + Multi-Page Auto-Capture</td>
+              </tr>
+              <tr>
+                <th scope="row">Data Cleaner, SQL, ZIP, Recipes</th>
+                <td>Core normalization</td>
+                <td>Limited or cloud-dependent</td>
+                <td class="col-pro">Included locally + Saved Site Recipes</td>
+              </tr>
+              <tr>
+                <th scope="row">Billing model</th>
+                <td>$0 forever, zero account required</td>
+                <td>Recurring annual or monthly renewal</td>
+                <td class="col-pro">One-time $14.99 lifetime license</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="pricing-grid">
+          <div class="price-card">
+            <div class="price-card-head">
+              <h3>TableForge Free</h3>
+            </div>
+            <div class="price-amount">
+              <strong>$0</strong>
+              <span>forever, no sign-up</span>
+            </div>
+            <p class="price-desc">Complete single-table and repeating-list extraction for daily spreadsheet and developer work.</p>
+            <ul class="check-list">
+              <li><span class="check-mark">[+]</span><span><strong>Unlimited rows</strong> with zero 250-row cap</span></li>
+              <li><span class="check-mark">[+]</span><span>Direct RFC 4180 <code>.csv</code> download with UTF-8 BOM</span></li>
+              <li><span class="check-mark">[+]</span><span>One-click TSV, GitHub Markdown, and JSON copy</span></li>
+              <li><span class="check-mark">[+]</span><span>HTML <code>&lt;table&gt;</code> and repeating DOM list detection</span></li>
+              <li><span class="check-mark">[+]</span><span>Accurate <code>colspan</code> and <code>rowspan</code> expansion</span></li>
+              <li><span class="check-mark">[+]</span><span>100% offline processing and zero telemetry</span></li>
+            </ul>
+            <a href="#demo" class="btn btn-secondary btn-lg">Try Live Sandbox Above</a>
+          </div>
+
+          <div class="price-card featured">
+            <div class="price-card-head">
+              <h3>TableForge Pro Lifetime</h3>
+              <span class="badge-pro">One-Time License</span>
+            </div>
+            <div class="price-amount">
+              <strong>$14.99</strong>
+              <span>one-time payment, zero subscriptions</span>
+            </div>
+            <p class="price-desc">Full offline batch workflows, Excel workbooks, pagination capture, cleaning pipelines, and site recipes.</p>
+            <ul class="check-list">
+              <li><span class="check-mark">[+]</span><span>Everything in TableForge Free, plus:</span></li>
+              <li><span class="check-mark">[+]</span><span>Native multi-sheet <strong>Excel (.xlsx)</strong> export</span></li>
+              <li><span class="check-mark">[+]</span><span><strong>Multi-Page &amp; Infinite Scroll</strong> auto-capture</span></li>
+              <li><span class="check-mark">[+]</span><span>Interactive <strong>Data Cleaner</strong> (trim, currency, regex, split, dedupe, filter)</span></li>
+              <li><span class="check-mark">[+]</span><span>ANSI SQL <code>INSERT</code> generator and multi-table <code>.zip</code> batch export</span></li>
+              <li><span class="check-mark">[+]</span><span>Saved <strong>Site Recipes</strong> and lifetime updates</span></li>
+            </ul>
+            <a href="#checkout" class="btn btn-primary btn-lg" data-checkout-link>
+              Get Lifetime Pro ($14.99)
+            </a>
+            <p class="mor-reassurance" id="mor-reassurance">
+              Checkout, VAT/GST tax receipts, and instant license key delivery are handled by <strong>Polar.sh</strong> (Merchant of Record). Backed by a <a href="refund.html">14-day no-questions-asked refund policy</a>.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="faq">
+      <div class="container">
+        <div class="section-head">
+          <h2>Frequently Asked Questions</h2>
+          <p>Plain answers about row limits, local privacy, and one-time licensing.</p>
+        </div>
+
+        <div class="faq-list">
+          <article class="faq-row">
+            <h3>Is there really no 250-row limit in the Free edition?</h3>
+            <p>Yes. TableForge Free exports unlimited rows to CSV, TSV, Markdown, and JSON without truncation or watermarks.</p>
+          </article>
+          <article class="faq-row">
+            <h3>Does TableForge send webpage data to any server?</h3>
+            <p>Never. All DOM scanning, normalization, cleaning, and CSV/XLSX generation run locally in your browser. Outbound HTTPS happens only when you enter a Pro license key and click Activate to verify your key with Polar.sh.</p>
+          </article>
+          <article class="faq-row">
+            <h3>How does the $14.99 Pro Lifetime license work?</h3>
+            <p>After checkout on Polar.sh, you receive a license key by email along with your tax receipt. Paste the key into the TableForge extension popup once to activate Pro features across Firefox and Edge with a 14-day offline grace cache and zero recurring renewals.</p>
+          </article>
+          <article class="faq-row">
+            <h3>What if Pro does not fit my workflow?</h3>
+            <p>Test table normalization and exports in the sandbox above before buying, and every Pro Lifetime purchase is covered by our <a href="refund.html">14-day no-questions-asked refund policy</a>.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>TableForge</strong>
+        <p class="footer-copy">Local-first web table and list extraction. Zero subscriptions.</p>
+      </div>
+      <nav class="footer-links" aria-label="Legal and support links">
+        <a href="index.html">Home</a>
+        <a href="index.html#pricing">Pricing</a>
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="terms.html">Terms of Service</a>
+        <a href="refund.html">Refund Policy</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

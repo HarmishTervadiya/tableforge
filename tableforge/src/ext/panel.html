@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TableForge: Table &amp; List Extractor</title>
+    <link rel="stylesheet" href="panel.css" />
+  </head>
+  <body>
+    <div id="app" class="app-shell">
+      <header class="top-bar">
+        <div class="brand-group">
+          <img src="icons/icon-32.png" alt="TableForge" class="brand-icon" width="22" height="22" />
+          <span class="brand-name">TableForge</span>
+          <span id="status-badge" class="badge badge-free">Free Forever</span>
+        </div>
+        <div class="top-actions">
+          <button id="btn-side-panel" type="button" class="btn btn-ghost btn-sm" title="Open in Side Panel">
+            Side Panel
+          </button>
+          <button id="btn-open-license" type="button" class="btn btn-accent btn-sm">
+            Pro License
+          </button>
+        </div>
+      </header>
+
+      <div id="toast-banner" class="toast hidden" role="status" aria-live="polite"></div>
+
+      <section class="card target-bar">
+        <div class="section-head">
+          <span class="section-title">Detected Targets</span>
+          <div class="inline-actions">
+            <button id="btn-pick-element" type="button" class="btn btn-secondary btn-sm">Pick Element</button>
+            <button id="btn-rescan" type="button" class="btn btn-primary btn-sm">Rescan</button>
+          </div>
+        </div>
+        <div id="candidate-chips" class="chip-list"></div>
+        <p id="target-empty" class="muted-note hidden">
+          No tables or repeating lists detected yet. Click Pick Element or open a data page and click Rescan.
+        </p>
+      </section>
+
+      <section class="card preview-section">
+        <div class="preview-toolbar">
+          <input
+            id="search-input"
+            type="search"
+            class="input input-sm"
+            placeholder="Filter rows..."
+            aria-label="Filter rows"
+          />
+          <span id="preview-meta" class="meta-text">0 rows × 0 cols</span>
+        </div>
+        <div id="column-chips" class="chip-list column-chips"></div>
+        <div class="table-wrap">
+          <table id="preview-table" class="preview-table">
+            <thead id="preview-thead"></thead>
+            <tbody id="preview-tbody"></tbody>
+          </table>
+          <p id="preview-empty" class="muted-note">Select a table or list above to preview rows.</p>
+        </div>
+      </section>
+
+      <section class="card export-bar">
+        <div class="section-head">
+          <span class="section-title">Free Export (Unlimited Rows)</span>
+        </div>
+        <div class="button-grid">
+          <button id="btn-copy-tsv" type="button" class="btn btn-secondary">Copy TSV</button>
+          <button id="btn-copy-md" type="button" class="btn btn-secondary">Copy Markdown</button>
+          <button id="btn-copy-json" type="button" class="btn btn-secondary">Copy JSON</button>
+          <button id="btn-download-csv" type="button" class="btn btn-primary">Download .csv</button>
+        </div>
+      </section>
+
+      <section class="card pro-section">
+        <div class="section-head">
+          <span class="section-title">Pro Tools</span>
+          <span id="pro-price-pill" class="badge badge-pro-hint">$14.99 Lifetime Pro</span>
+        </div>
+
+        <nav class="tab-bar" role="tablist" aria-label="Pro Tools">
+          <button type="button" class="tab-btn active" data-tab="excel" role="tab" aria-selected="true">
+            Excel &amp; Batch
+          </button>
+          <button type="button" class="tab-btn" data-tab="harvest" role="tab" aria-selected="false">
+            Multi-Page
+          </button>
+          <button type="button" class="tab-btn" data-tab="cleaner" role="tab" aria-selected="false">
+            Data Cleaner
+          </button>
+          <button type="button" class="tab-btn" data-tab="recipes" role="tab" aria-selected="false">
+            Site Recipes
+          </button>
+        </nav>
+
+        <div id="tab-excel" class="tab-panel active" role="tabpanel">
+          <div class="button-grid">
+            <button id="btn-download-xlsx" type="button" class="btn btn-pro">Download .xlsx</button>
+            <button id="btn-download-all-xlsx" type="button" class="btn btn-pro">All Tables (.xlsx Multi-Sheet)</button>
+            <button id="btn-download-sql" type="button" class="btn btn-secondary">SQL INSERT</button>
+            <button id="btn-download-zip" type="button" class="btn btn-secondary">ZIP Bundle (.zip)</button>
+          </div>
+        </div>
+
+        <div id="tab-harvest" class="tab-panel" role="tabpanel">
+          <div class="field-row">
+            <button id="btn-pick-next" type="button" class="btn btn-secondary btn-sm">Pick Next Button</button>
+            <span id="next-selector-display" class="code-pill">No Next button selected</span>
+          </div>
+          <div class="field-grid">
+            <label class="field-label">
+              <span>Max Pages</span>
+              <input id="harvest-max-pages" type="number" class="input input-sm" min="1" max="200" value="10" />
+            </label>
+            <label class="field-label">
+              <span>Delay (ms)</span>
+              <input id="harvest-delay-ms" type="number" class="input input-sm" min="200" max="30000" step="100" value="1200" />
+            </label>
+          </div>
+          <div class="inline-actions">
+            <button id="btn-start-harvest" type="button" class="btn btn-pro">Start Harvest</button>
+            <button id="btn-stop-harvest" type="button" class="btn btn-danger hidden">Stop</button>
+          </div>
+          <p id="harvest-progress" class="meta-text">Ready to harvest across paginated pages.</p>
+        </div>
+
+        <div id="tab-cleaner" class="tab-panel" role="tabpanel">
+          <div class="field-row">
+            <label class="field-label inline-label">
+              <span>Column</span>
+              <select id="cleaner-column" class="input input-sm"></select>
+            </label>
+            <span id="cleaner-steps-badge" class="meta-text">0 steps</span>
+          </div>
+          <div class="button-grid">
+            <button id="btn-clean-trim" type="button" class="btn btn-secondary btn-sm">Trim</button>
+            <button id="btn-clean-currency" type="button" class="btn btn-secondary btn-sm">Strip Currency</button>
+            <button id="btn-clean-dedupe" type="button" class="btn btn-secondary btn-sm">Deduplicate Rows</button>
+            <button id="btn-clean-reset" type="button" class="btn btn-ghost btn-sm">Reset Raw</button>
+          </div>
+          <div class="sub-box">
+            <div class="field-grid-3">
+              <input id="regex-pattern" type="text" class="input input-sm" placeholder="Regex pattern" aria-label="Regex pattern" />
+              <input id="regex-flags" type="text" class="input input-sm" value="g" placeholder="Flags" aria-label="Regex flags" />
+              <input id="regex-replace" type="text" class="input input-sm" placeholder="Replacement" aria-label="Replacement" />
+            </div>
+            <button id="btn-clean-regex" type="button" class="btn btn-secondary btn-sm">Regex Find &amp; Replace</button>
+          </div>
+          <div class="sub-box">
+            <div class="field-row">
+              <input id="rename-col-input" type="text" class="input input-sm" placeholder="New column header name" aria-label="New column header name" />
+              <button id="btn-clean-rename" type="button" class="btn btn-secondary btn-sm">Rename Column</button>
+            </div>
+          </div>
+          <p id="cleaner-error" class="error-text hidden"></p>
+        </div>
+
+        <div id="tab-recipes" class="tab-panel" role="tabpanel">
+          <div class="field-row">
+            <input id="recipe-name-input" type="text" class="input input-sm" placeholder="Recipe name (optional)" aria-label="Recipe name" />
+            <button id="btn-save-recipe" type="button" class="btn btn-pro btn-sm">Save Recipe</button>
+          </div>
+          <div id="recipe-list" class="recipe-list"></div>
+          <div class="inline-actions recipe-io">
+            <button id="btn-export-recipes" type="button" class="btn btn-secondary btn-sm">Export JSON</button>
+            <label class="btn btn-secondary btn-sm file-btn">
+              Import JSON
+              <input id="input-import-recipes" type="file" accept="application/json,.json" class="hidden-input" />
+            </label>
+          </div>
+        </div>
+
+        <div id="pro-inline-upsell" class="pro-inline-upsell hidden" role="region" aria-live="polite" aria-labelledby="pro-upsell-title">
+          <div class="pro-upsell-head">
+            <p id="pro-upsell-title" class="pro-upsell-title">Unlock Excel (.xlsx) export for this table</p>
+            <button id="btn-inline-dismiss" type="button" class="btn btn-ghost btn-sm" aria-label="Dismiss upgrade notice">Dismiss</button>
+          </div>
+          <p id="pro-upsell-context" class="pro-upsell-meta"></p>
+          <p class="pro-upsell-note">$14.99 one-time lifetime license via Polar.sh. 14-day refund guarantee.</p>
+          <div class="inline-actions pro-upsell-actions">
+            <a id="inline-buy-pro" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-pro btn-sm">
+              Get Pro ($14.99)
+            </a>
+            <button id="btn-inline-enter-key" type="button" class="btn btn-secondary btn-sm">
+              Enter License Key
+            </button>
+            <button id="btn-inline-free-csv" type="button" class="btn btn-ghost btn-sm">
+              Download Free CSV Instead
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div id="license-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="license-modal-title">
+      <div class="modal-card">
+        <div class="modal-head">
+          <h2 id="license-modal-title">TableForge Pro License</h2>
+          <button id="btn-close-license" type="button" class="btn btn-ghost btn-sm" aria-label="Close">✕</button>
+        </div>
+        <div class="compare-grid">
+          <div class="compare-box">
+            <h3>Free Forever</h3>
+            <ul>
+              <li>Unlimited CSV downloads</li>
+              <li>Copy TSV, Markdown &amp; JSON</li>
+              <li>Table &amp; repeating list detection</li>
+              <li>Interactive element picker</li>
+            </ul>
+          </div>
+          <div class="compare-box compare-pro">
+            <h3>$14.99 Pro Lifetime</h3>
+            <ul>
+              <li>Single &amp; Multi-Sheet Excel (.xlsx)</li>
+              <li>Multi-Page Paginated Harvester</li>
+              <li>Data Cleaner &amp; Regex pipeline</li>
+              <li>SQL INSERT, ZIP Bundles &amp; Recipes</li>
+            </ul>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <a id="link-buy-pro" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-pro">
+            Buy Pro License ($14.99)
+          </a>
+        </div>
+        <div class="license-form">
+          <label class="field-label">
+            <span>License Key</span>
+            <input id="license-key-input" type="text" class="input" placeholder="Paste your Polar or Dodo license key..." />
+          </label>
+          <div class="inline-actions">
+            <button id="btn-activate-license" type="button" class="btn btn-primary">Activate</button>
+            <button id="btn-deactivate-license" type="button" class="btn btn-danger hidden">Deactivate</button>
+          </div>
+          <p id="license-status-msg" class="meta-text"></p>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="panel.js"></script>
+  </body>
+</html>
