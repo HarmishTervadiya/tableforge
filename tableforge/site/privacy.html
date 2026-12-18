@@ -36,14 +36,15 @@
         <p class="legal-meta">Last updated: December 18, 2026 | Applies to the TableForge browser extension and static website</p>
 
         <div class="legal-callout">
-          <strong>Plain-English Summary:</strong> TableForge processes 100% of webpage tables, lists, and exported files locally inside your browser. We do not collect, transmit, sell, or log webpage contents, browsing history, or analytics.
+          <strong>Plain-English Summary:</strong> TableForge operates no backend server, no database, no user accounts, and no analytics, and retains zero user data. All webpage tables, lists, and exported files are processed locally inside your browser.
         </div>
 
-        <h2>1. Zero Collection of Webpage and Table Data</h2>
+        <h2>1. Zero Backend and Zero Collection of Webpage Data</h2>
         <p>
           When you open the TableForge extension on a webpage, or use the interactive sandbox on this website, all DOM inspection, table normalization, data cleaning, and CSV/TSV/Markdown/JSON/XLSX file generation execute entirely on your own device.
         </p>
         <ul>
+          <li>TableForge operates no backend server, no user database, no user accounts, and no analytics, and retains zero user data.</li>
           <li>We never upload extracted table rows, URLs, screenshots, or page HTML to any TableForge server.</li>
           <li>We do not embed third-party analytics scripts, advertising trackers, or behavioral telemetry in the extension or website.</li>
           <li>Saved Site Recipes and extension preferences are stored strictly inside your browser local extension storage (<code>browser.storage.local</code> / <code>chrome.storage.local</code>).</li>
@@ -62,20 +63,27 @@
           Using TableForge Free requires zero account registration, zero email address, and zero network requests.
         </p>
         <p>
-          If you purchase <strong>TableForge Pro Lifetime</strong>, checkout, invoicing, and global tax compliance are handled directly by our Merchant of Record, <strong>Dodo Payments</strong>. TableForge never receives or stores your credit card or payment instrument details.
+          If you purchase <strong>TableForge Pro Lifetime</strong>, checkout, payment details, receipts, and tax records are handled and stored solely by our Merchant of Record, <strong>Dodo Payments</strong>, under Dodo Payments' Privacy Policy. TableForge never receives or stores your payment credentials.
         </p>
         <p>
-          When you optionally enter a Pro license key inside the extension, the extension sends only the license key string (and an anonymous instance identifier) over HTTPS to the Merchant of Record license validation endpoint (<code>live.dodopayments.com</code>) to confirm key validity and activation limits. Webpage content and browsing data are never included in license checks.
+          When you optionally enter a Pro license key inside the extension, the extension sends only the following JSON payload over HTTPS:
+        </p>
+        <ul>
+          <li><strong>Activation (<code>https://live.dodopayments.com/licenses/activate</code>):</strong> sends only <code>license_key</code>, the static <code>name</code> label <code>"TableForge Extension"</code>, and optional <code>product_id</code>.</li>
+          <li><strong>Validation (<code>https://live.dodopayments.com/licenses/validate</code>):</strong> sends only <code>license_key</code> and <code>license_key_instance_id</code> (when present).</li>
+        </ul>
+        <p>
+          No webpage contents, URLs, or personal browsing data are included in license activation or validation requests.
         </p>
 
         <h2>4. Data Retention and Your Control</h2>
         <p>
-          Because TableForge does not operate a user database or collect telemetry, you can clear all locally stored recipes, settings, and cached license state at any time by clearing extension storage or uninstalling the extension. For purchase records or VAT invoices handled by our Merchant of Record, you can manage or request deletion directly through your Dodo Payments customer portal.
+          Because TableForge operates no backend server or database and retains zero user data, you can clear all locally stored recipes, settings, and cached license state at any time by clearing extension storage or uninstalling the extension.
         </p>
 
-        <h2>5. Contact and Updates</h2>
+        <h2>5. Billing Support, Bug Reports, and Updates</h2>
         <p>
-          If we update this Privacy Policy, the revised version and updated date will be posted on this page. For privacy or license support inquiries, reach out via the support link provided on your Dodo Payments receipt or the official TableForge repository and store listing.
+          For order receipts, invoices, or billing management, buyers should use the Dodo Payments customer portal or receipt link provided at checkout. For technical extension bugs, issues can be reported on the public GitHub repository at <a href="https://github.com/HarmishTervadiya/tableforge/issues" target="_blank" rel="noopener noreferrer">https://github.com/HarmishTervadiya/tableforge/issues</a>. If we update this Privacy Policy, the revised version and updated date will be posted on this page.
         </p>
       </article>
     </div>
