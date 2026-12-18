@@ -424,7 +424,7 @@ function wireDynamicConfigLinks() {
         const target = morReassurance || storeStatusNote;
         if (target) {
           target.textContent =
-            'Polar.sh checkout link pending activation. See SETUP_CHECKLIST.md to connect payouts.';
+            'Dodo Payments checkout link pending activation. See SETUP_CHECKLIST.md to connect payouts.';
         }
       });
     }

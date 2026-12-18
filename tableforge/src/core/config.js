@@ -5,8 +5,7 @@ export const CONFIG = Object.freeze({
   PRODUCT_NAME: 'TableForge',
   VERSION: '1.0.0',
   PRICE_LABEL: '$14.99 one-time',
-  MOR_PROVIDER: 'polar', // 'polar' | 'dodo'
-  POLAR_ORG_ID: '',
+  MOR_PROVIDER: 'dodo',
   DODO_PRODUCT_ID: '',
   CHECKOUT_URL: 'https://harmishtervadiya.github.io/tableforge/#pricing',
   SITE_URL: 'https://harmishtervadiya.github.io/tableforge/',

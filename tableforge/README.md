@@ -70,7 +70,7 @@ Running `npm run build` outputs unminified, reviewer-ready store archives:
 
 ## Privacy & Merchant of Record
 
-- **Privacy Policy:** [site/privacy.html](site/privacy.html): TableForge collects no webpage data, browsing history, or analytics. Only user-initiated Pro license key activation or validation communicates over HTTPS with our Merchant of Record license endpoint (`api.polar.sh` or backup `live.dodopayments.com`), with a 14-day offline grace cache.
+- **Privacy Policy:** [site/privacy.html](site/privacy.html): TableForge collects no webpage data, browsing history, or analytics. Only user-initiated Pro license key activation or validation communicates over HTTPS with our Merchant of Record license endpoint (`live.dodopayments.com` or backup `api.polar.sh`), with a 14-day offline grace cache.
 - **Terms of Service:** [site/terms.html](site/terms.html): Covers Free and Pro Lifetime license terms and user responsibility for respecting target site terms.
 - **Refund Policy:** [site/refund.html](site/refund.html): Backed by a **14-day refund policy** for Pro Lifetime purchases.
-- **Merchant of Record:** Pro Lifetime checkout, license key issuance, and global VAT/GST/sales tax compliance are handled by **Polar.sh** (with **Dodo Payments** supported as a backup provider).
+- **Merchant of Record:** Pro Lifetime checkout, license key issuance, and global VAT/GST/sales tax compliance are handled by **Dodo Payments** (with **Polar.sh** supported as a backup provider).

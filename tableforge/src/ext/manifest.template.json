@@ -30,7 +30,6 @@
     "*://*/*"
   ],
   "host_permissions": [
-    "https://api.polar.sh/*",
     "https://live.dodopayments.com/*"
   ],
   "homepage_url": "https://harmishtervadiya.github.io/tableforge/"
