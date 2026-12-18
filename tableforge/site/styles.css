@@ -221,6 +221,64 @@ a:hover {
   border-color: var(--accent);
 }
 
+/* Checkout Return Banner */
+.checkout-return {
+  width: calc(100% - 48px);
+  max-width: 1092px;
+  margin: 20px auto 0;
+  padding: 16px 20px;
+  background-color: var(--accent-tint);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  color: var(--ink);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 18px;
+}
+
+.checkout-return-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 65ch;
+}
+
+.checkout-return-copy strong {
+  font-size: 0.975rem;
+  font-weight: 650;
+  color: var(--ink);
+}
+
+.checkout-return-copy span {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.checkout-return-key-box {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.checkout-return-key {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  padding: 6px 10px;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  user-select: all;
+}
+
+.hidden,
+.checkout-return.hidden {
+  display: none;
+}
+
 /* Asymmetric Split Hero */
 .hero {
   padding: 56px 0 64px;
@@ -976,6 +1034,9 @@ a:hover {
 @media (max-width: 640px) {
   .container {
     padding: 0 16px;
+  }
+  .checkout-return {
+    width: calc(100% - 32px);
   }
   .nav-links {
     display: none;

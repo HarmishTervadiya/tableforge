@@ -2,10 +2,19 @@ import { CONFIG } from './config.js';
 
 const POLAR_ACTIVATE_URL = 'https://api.polar.sh/v1/customer-portal/license-keys/activate';
 const POLAR_VALIDATE_URL = 'https://api.polar.sh/v1/customer-portal/license-keys/validate';
-const DODO_ACTIVATE_URL = 'https://live.dodopayments.com/licenses/activate';
-const DODO_VALIDATE_URL = 'https://live.dodopayments.com/licenses/validate';
 
 const DEFAULT_REVALIDATE_INTERVAL_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * Resolve the Dodo Payments API base URL for the given environment.
+ * @param {'live_mode' | 'test_mode'} [environment=CONFIG.DODO_ENV]
+ * @returns {string}
+ */
+function getDodoBaseUrl(environment = CONFIG.DODO_ENV) {
+  return environment === 'test_mode'
+    ? 'https://test.dodopayments.com'
+    : 'https://live.dodopayments.com';
+}
 
 /**
  * Safely parse JSON response text without throwing.
@@ -86,6 +95,7 @@ function isDodoPayloadActive(data) {
  * @param {{
  *   key: string,
  *   provider?: 'polar' | 'dodo',
+ *   environment?: 'live_mode' | 'test_mode',
  *   orgId?: string,
  *   productId?: string,
  *   label?: string,
@@ -97,6 +107,7 @@ function isDodoPayloadActive(data) {
 export async function activateLicense({
   key,
   provider = CONFIG.MOR_PROVIDER,
+  environment = CONFIG.DODO_ENV,
   orgId = CONFIG.POLAR_ORG_ID,
   productId = CONFIG.DODO_PRODUCT_ID,
   label = `${CONFIG.PRODUCT_NAME} Extension`,
@@ -120,7 +131,8 @@ export async function activateLicense({
     return { ok: false, error: 'Missing Polar organization ID.' };
   }
 
-  const url = provider === 'polar' ? POLAR_ACTIVATE_URL : DODO_ACTIVATE_URL;
+  const dodoBase = getDodoBaseUrl(environment);
+  const url = provider === 'polar' ? POLAR_ACTIVATE_URL : `${dodoBase}/licenses/activate`;
   const body =
     provider === 'polar'
       ? {
@@ -131,7 +143,6 @@ export async function activateLicense({
       : {
           license_key: trimmedKey,
           name: label,
-          ...(productId ? { product_id: productId } : {}),
         };
 
   try {
@@ -162,6 +173,18 @@ export async function activateLicense({
       };
     }
 
+    if (
+      provider === 'dodo' &&
+      productId &&
+      data?.product?.product_id &&
+      data.product.product_id !== productId
+    ) {
+      return {
+        ok: false,
+        error: 'License key does not belong to this product.',
+      };
+    }
+
     const activationId = data?.id ?? data?.license_key_instance_id ?? null;
     const expiresAt = data?.expires_at ?? data?.license_key?.expires_at ?? null;
 
@@ -189,12 +212,17 @@ export async function activateLicense({
  * Revalidate an existing license record against its Merchant of Record.
  * Transient network or 5xx errors preserve existing offline grace without revoking.
  * @param {Record<string, any>} record
- * @param {{ orgId?: string, fetchImpl?: typeof fetch, nowMs?: number }} [options]
+ * @param {{ environment?: 'live_mode' | 'test_mode', orgId?: string, fetchImpl?: typeof fetch, nowMs?: number }} [options]
  * @returns {Promise<{ ok: boolean, revoked?: boolean, transient?: boolean, record: Record<string, any>, error?: string }>}
  */
 export async function validateLicense(
   record,
-  { orgId = CONFIG.POLAR_ORG_ID, fetchImpl = globalThis.fetch, nowMs = Date.now() } = {}
+  {
+    environment = CONFIG.DODO_ENV,
+    orgId = CONFIG.POLAR_ORG_ID,
+    fetchImpl = globalThis.fetch,
+    nowMs = Date.now(),
+  } = {}
 ) {
   if (!record || !String(record.key ?? '').trim()) {
     return {
@@ -224,7 +252,8 @@ export async function validateLicense(
     };
   }
 
-  const url = provider === 'polar' ? POLAR_VALIDATE_URL : DODO_VALIDATE_URL;
+  const dodoBase = getDodoBaseUrl(environment);
+  const url = provider === 'polar' ? POLAR_VALIDATE_URL : `${dodoBase}/licenses/validate`;
   const body =
     provider === 'polar'
       ? {
@@ -353,4 +382,47 @@ export function needsRevalidation(
     return true;
   }
   return nowMs - record.validatedAt >= intervalMs;
+}
+
+/**
+ * Deactivate a Dodo Payments license instance remotely when removing a local license.
+ * Gracefully ignores network or server failures so local removal never stalls.
+ * @param {Record<string, any> | null | undefined} record
+ * @param {{ fetchImpl?: typeof fetch, environment?: 'live_mode' | 'test_mode' }} [options]
+ * @returns {Promise<{ ok: boolean, skipped?: boolean, status?: number, error?: string }>}
+ */
+export async function deactivateLicense(
+  record,
+  { fetchImpl = globalThis.fetch, environment = CONFIG.DODO_ENV } = {}
+) {
+  if (
+    !record ||
+    record.provider !== 'dodo' ||
+    !String(record.key ?? '').trim() ||
+    !record.activationId ||
+    typeof fetchImpl !== 'function'
+  ) {
+    return { ok: false, skipped: true };
+  }
+
+  const dodoBase = getDodoBaseUrl(environment);
+  try {
+    const res = await fetchImpl(`${dodoBase}/licenses/deactivate`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify({
+        license_key: record.key,
+        license_key_instance_id: record.activationId,
+      }),
+    });
+    return { ok: res.ok, status: res.status };
+  } catch (err) {
+    return {
+      ok: false,
+      error: err instanceof Error ? err.message : 'Network error during license deactivation.',
+    };
+  }
 }

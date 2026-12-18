@@ -507,4 +507,64 @@ function initSandbox() {
   loadSample('ecommerce');
 }
 
+function initCheckoutReturnBanner() {
+  const banner = document.getElementById('checkout-return-banner');
+  if (!banner) return;
+
+  const params = new URLSearchParams(location.search);
+  if (params.get('status') !== 'succeeded') {
+    return;
+  }
+
+  const copyWrap = document.createElement('div');
+  copyWrap.className = 'checkout-return-copy';
+
+  const title = document.createElement('strong');
+  title.textContent = 'Payment confirmed — thank you for upgrading to TableForge Pro Lifetime!';
+
+  const licenseKey = (params.get('license_key') || '').trim();
+  const sub = document.createElement('span');
+  sub.textContent = licenseKey
+    ? 'Copy your license key below and paste it into the TableForge extension popup (Pro License) to activate.'
+    : 'Check your email from Dodo Payments for your license key and tax receipt, then paste it into the TableForge extension popup.';
+
+  copyWrap.appendChild(title);
+  copyWrap.appendChild(sub);
+
+  const nodes = [copyWrap];
+
+  if (licenseKey) {
+    const keyBox = document.createElement('div');
+    keyBox.className = 'checkout-return-key-box';
+
+    const keyCode = document.createElement('code');
+    keyCode.className = 'checkout-return-key';
+    keyCode.textContent = licenseKey;
+
+    const copyBtn = document.createElement('button');
+    copyBtn.type = 'button';
+    copyBtn.className = 'btn btn-primary btn-sm';
+    copyBtn.textContent = 'Copy';
+    copyBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(licenseKey);
+        copyBtn.textContent = 'Copied!';
+        setTimeout(() => {
+          copyBtn.textContent = 'Copy';
+        }, 2000);
+      } catch {
+        copyBtn.textContent = 'Select & Copy';
+      }
+    });
+
+    keyBox.appendChild(keyCode);
+    keyBox.appendChild(copyBtn);
+    nodes.push(keyBox);
+  }
+
+  banner.replaceChildren(...nodes);
+  banner.classList.remove('hidden');
+}
+
+initCheckoutReturnBanner();
 initSandbox();

@@ -7,6 +7,7 @@ import { buildZip } from './core/crc32-zip.js';
 import {
   activateLicense,
   validateLicense,
+  deactivateLicense,
   isProActive,
   needsRevalidation,
 } from './core/license.js';
@@ -928,11 +929,17 @@ function bindEvents() {
   });
 
   el.btnDeactivateLicense.addEventListener('click', async () => {
-    state.licenseRecord = null;
-    el.licenseKeyInput.value = '';
-    await api.storage.local.remove(LICENSE_STORAGE_KEY);
-    renderLicenseStatus();
-    showToast('License deactivated on this browser.');
+    el.btnDeactivateLicense.disabled = true;
+    try {
+      await deactivateLicense(state.licenseRecord);
+      state.licenseRecord = null;
+      el.licenseKeyInput.value = '';
+      await api.storage.local.remove(LICENSE_STORAGE_KEY);
+      renderLicenseStatus();
+      showToast('License deactivated on this browser.');
+    } finally {
+      el.btnDeactivateLicense.disabled = false;
+    }
   });
 
   el.btnRescan.addEventListener('click', scanActivePage);

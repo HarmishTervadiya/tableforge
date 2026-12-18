@@ -19,6 +19,7 @@ import {
 import {
   activateLicense,
   validateLicense,
+  deactivateLicense,
   isProActive,
   needsRevalidation,
 } from '../src/core/license.js';
@@ -415,4 +416,107 @@ test('license.js handles Polar & Dodo activation, validation, offline grace, and
   });
   assert.equal(dodoVal.ok, true);
   assert.equal(dodoVal.record.validatedAt, t0 + 1000);
+});
+
+test('license.js supports Dodo test_mode routing, product_id verification, and deactivateLicense', async () => {
+  const t0 = 1_700_000_000_000;
+  const seenRequests = [];
+
+  const testFetch = async (url, init) => {
+    const body = JSON.parse(init.body);
+    seenRequests.push({ url, body });
+    if (url === 'https://test.dodopayments.com/licenses/activate') {
+      assert.equal(Object.hasOwn(body, 'product_id'), false);
+      return new Response(
+        JSON.stringify({
+          id: 'inst_test_1',
+          status: 'active',
+          product: { product_id: 'prod_expected' },
+        }),
+        { status: 200 }
+      );
+    }
+    if (url === 'https://test.dodopayments.com/licenses/validate') {
+      return new Response(JSON.stringify({ valid: true }), { status: 200 });
+    }
+    if (url === 'https://test.dodopayments.com/licenses/deactivate') {
+      return new Response(JSON.stringify({ deactivated: true }), { status: 200 });
+    }
+    return new Response('{}', { status: 404 });
+  };
+
+  // product_id mismatch rejection
+  const mismatch = await activateLicense({
+    key: 'DODO-TEST-1',
+    provider: 'dodo',
+    environment: 'test_mode',
+    productId: 'prod_other',
+    fetchImpl: testFetch,
+    nowMs: t0,
+  });
+  assert.equal(mismatch.ok, false);
+  assert.equal(mismatch.error, 'License key does not belong to this product.');
+
+  // test_mode activation + validation + deactivation
+  const activated = await activateLicense({
+    key: 'DODO-TEST-1',
+    provider: 'dodo',
+    environment: 'test_mode',
+    productId: 'prod_expected',
+    fetchImpl: testFetch,
+    nowMs: t0,
+  });
+  assert.equal(activated.ok, true);
+  assert.equal(activated.record.activationId, 'inst_test_1');
+
+  const validated = await validateLicense(activated.record, {
+    environment: 'test_mode',
+    fetchImpl: testFetch,
+    nowMs: t0 + 5000,
+  });
+  assert.equal(validated.ok, true);
+
+  const deactivated = await deactivateLicense(activated.record, {
+    environment: 'test_mode',
+    fetchImpl: testFetch,
+  });
+  assert.equal(deactivated.ok, true);
+
+  assert.deepEqual(
+    seenRequests.map((r) => r.url),
+    [
+      'https://test.dodopayments.com/licenses/activate',
+      'https://test.dodopayments.com/licenses/activate',
+      'https://test.dodopayments.com/licenses/validate',
+      'https://test.dodopayments.com/licenses/deactivate',
+    ]
+  );
+  assert.deepEqual(seenRequests[3].body, {
+    license_key: 'DODO-TEST-1',
+    license_key_instance_id: 'inst_test_1',
+  });
+
+  // deactivateLicense skips non-Dodo or missing activationId cleanly
+  const skippedPolar = await deactivateLicense(
+    { provider: 'polar', key: 'POLAR-1', activationId: 'act_1' },
+    { fetchImpl: async () => { throw new Error('should not fetch'); } }
+  );
+  assert.equal(skippedPolar.ok, false);
+  assert.equal(skippedPolar.skipped, true);
+
+  const skippedMissingId = await deactivateLicense(
+    { provider: 'dodo', key: 'DODO-1', activationId: null },
+    { fetchImpl: async () => { throw new Error('should not fetch'); } }
+  );
+  assert.equal(skippedMissingId.ok, false);
+  assert.equal(skippedMissingId.skipped, true);
+
+  // deactivateLicense gracefully ignores network failures
+  const networkFail = await deactivateLicense(activated.record, {
+    fetchImpl: async () => {
+      throw new Error('Network offline');
+    },
+  });
+  assert.equal(networkFail.ok, false);
+  assert.equal(networkFail.error, 'Network offline');
 });
